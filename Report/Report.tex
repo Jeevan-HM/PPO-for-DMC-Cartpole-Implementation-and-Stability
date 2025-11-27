@@ -23,14 +23,14 @@
 \author{\IEEEauthorblockN{Jeevan Hebbal Manjunath}
 \IEEEauthorblockA{\textit{School of Manufacturing Systems and Networks} \\
 \textit{Arizona State University}\\
-Tempe, AZ, USA \\
-jeevan.manjunath@asu.edu}
+Team-01 \\
+\href{mailto:jhebbalm@asu.edu}{jhebbalm@asu.edu}}
 }
 
 \maketitle
 
 \begin{abstract}
-This paper presents a robust implementation of Proximal Policy Optimization (PPO) to solve the \texttt{cartpole:balance} task within the DeepMind Control (DMC) Suite. We employ a modular Actor-Critic architecture with a shared backbone to learn efficient state representations from high-dimensional physical observations. The agent is trained using Generalized Advantage Estimation (GAE) to stabilize policy updates, alongside critical implementation heuristics such as advantage normalization and gradient clipping. Experimental results across three distinct random seeds demonstrate that while the method achieves optimal performance (balancing the pole for the full episode duration), it exhibits sensitivity to hyperparameter tuning in later epochs, evidenced by sporadic policy collapse and spikes in KL divergence. The source code for this implementation is available at: [INSERT GITHUB LINK HERE].
+This paper presents a robust implementation of Proximal Policy Optimization (PPO) to solve the \texttt{cartpole:balance} task within the DeepMind Control (DMC) Suite. We employ a modular Actor-Critic architecture with a shared backbone to learn efficient state representations from high-dimensional physical observations. The agent is trained using Generalized Advantage Estimation (GAE) to stabilize policy updates, alongside critical implementation heuristics such as advantage normalization and gradient clipping. Experimental results across three distinct random seeds demonstrate that while the method achieves optimal performance (balancing the pole for the full episode duration), it exhibits sensitivity to hyperparameter tuning in later epochs, evidenced by sporadic policy collapse and spikes in KL divergence. The source code for this implementation is available at: \href{https://github.com/Jeevan-HM/PPO-for-DMC-Cartpole-Implementation-and-Stability.git}{https://github.com/Jeevan-HM/PPO-for-DMC-Cartpole-Implementation-and-Stability.git}.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -139,6 +139,7 @@ Figure \ref{fig:seeds} confirms that this behavior is consistent across runs. Se
 \label{fig:seeds}
 \end{figure}
 
+\newpage
 \section{Conclusion}
 The implementation successfully solves the \texttt{cartpole:balance} task using PPO with GAE. The results highlight the importance of the Critic's accuracy; when the Value Function fails to capture the return variance, the resulting noisy advantages can cause catastrophic policy updates. Future work should focus on learning rate annealing or increasing the batch size to further stabilize the late-stage training.
 
