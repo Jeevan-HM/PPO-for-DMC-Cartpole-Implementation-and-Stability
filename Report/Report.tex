@@ -1,0 +1,150 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{hyperref}
+
+% Updated Graphicspath to look in the sibling directory
+\graphicspath{{./}{../output/plots/}}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{Robust Balancing of the DMC Cartpole using Proximal Policy Optimization}
+
+\author{\IEEEauthorblockN{Jeevan Hebbal Manjunath}
+\IEEEauthorblockA{\textit{School of Manufacturing Systems and Networks} \\
+\textit{Arizona State University}\\
+Tempe, AZ, USA \\
+jeevan.manjunath@asu.edu}
+}
+
+\maketitle
+
+\begin{abstract}
+This paper presents a robust implementation of Proximal Policy Optimization (PPO) to solve the \texttt{cartpole:balance} task within the DeepMind Control (DMC) Suite. We employ a modular Actor-Critic architecture with a shared backbone to learn efficient state representations from high-dimensional physical observations. The agent is trained using Generalized Advantage Estimation (GAE) to stabilize policy updates, alongside critical implementation heuristics such as advantage normalization and gradient clipping. Experimental results across three distinct random seeds demonstrate that while the method achieves optimal performance (balancing the pole for the full episode duration), it exhibits sensitivity to hyperparameter tuning in later epochs, evidenced by sporadic policy collapse and spikes in KL divergence. The source code for this implementation is available at: [INSERT GITHUB LINK HERE].
+\end{abstract}
+
+\begin{IEEEkeywords}
+Reinforcement Learning, Proximal Policy Optimization, DeepMind Control Suite, Catastrophic Forgetting.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Reinforcement Learning (RL) has emerged as a powerful paradigm for solving high-dimensional continuous control problems. The \texttt{cartpole:balance} task, provided by the DeepMind Control Suite [1], serves as a rigorous benchmark for evaluating algorithm stability and sample efficiency. Unlike simpler discrete environments, the DMC suite utilizes the MuJoCo physics engine, requiring agents to output precise, continuous torque commands based on complex physical state vectors.
+
+In this work, we implement an Actor-Critic variant of Proximal Policy Optimization (PPO) [2]. PPO is preferred over off-policy methods (e.g., DDPG) for this task due to its theoretical stability properties and ease of parallelization. We detail the system architecture, specifically focusing on the handling of the underlying physics observations and the specific implementation choices---such as shared parameterization and advantage normalization---that enable the agent to solve the task.
+
+\section{Methodology}
+
+\subsection{Environment and Preprocessing}
+The agent interacts with the \texttt{cartpole:balance} domain. The raw observation space in \texttt{dm\_control} consists of a dictionary containing positions, velocities, and other kinematic features. To bridge the gap between this format and standard RL libraries, we implemented a custom wrapper, \texttt{DMCEnvWrapper}. This wrapper performs two critical functions:
+\begin{enumerate}
+    \item \textbf{Flattening:} It sorts and concatenates the dictionary keys into a deterministic, contiguous observation vector $\mathbf{s}_t \in \mathbb{R}^n$.
+    \item \textbf{Action Safety:} It enforces physical feasibility by clipping the neural network outputs to the environment's specific control limits ($[\text{act}_{\min}, \text{act}_{\max}]$) before passing them to the physics engine.
+\end{enumerate}
+
+\subsection{Proximal Policy Optimization (PPO)}
+We implement the "Clipped Surrogate" objective variant of PPO. This method addresses the issue of destructively large policy updates by imposing a soft constraint on the probability ratio $r_t(\theta) = \frac{\pi_\theta(a_t|s_t)}{\pi_{\theta_{old}}(a_t|s_t)}$. The objective function is:
+\begin{equation}
+L^{CLIP}(\theta) = \hat{\mathbb{E}}_t \left[ \min(r_t(\theta)\hat{A}_t, \text{clip}(r_t(\theta), 1-\epsilon, 1+\epsilon)\hat{A}_t) \right]
+\end{equation}
+where $\epsilon=0.2$ is the clipping hyperparameter. 
+
+To further stabilize the gradient descent process, we employ \textbf{Advantage Normalization}. Before each update epoch, the computed advantages are normalized to have zero mean and unit variance. This ensures that the scale of the gradients remains consistent regardless of the magnitude of the rewards.
+
+\subsection{Generalized Advantage Estimation (GAE)}
+Accurate credit assignment is achieved using Generalized Advantage Estimation (GAE-$\lambda$). This technique balances the trade-off between bias (from the value function bootstrap) and variance (from the Monte-Carlo returns):
+\begin{equation}
+\hat{A}_t^{GAE(\gamma, \lambda)} = \sum_{l=0}^{\infty} (\gamma \lambda)^l \delta_{t+l}^V
+\end{equation}
+We utilize a discount factor $\gamma=0.99$ and a smoothing parameter $\lambda=0.95$.
+
+\subsection{Neural Network Architecture}
+The agent utilizes a shared Actor-Critic architecture to improve feature learning efficiency:
+\begin{itemize}
+    \item \textbf{Shared Encoder:} A Multilayer Perceptron (MLP) with two hidden layers (64, 64) and ReLU activations processes the raw observation.
+    \item \textbf{Actor Head:} A linear layer projects the shared features to the mean $\mu(s_t)$ of a Gaussian distribution. The log-standard deviation is learned as a state-independent parameter, allowing the agent to anneal exploration naturally over time.
+    \item \textbf{Critic Head:} A parallel linear layer estimates the state value $V(s_t)$.
+\end{itemize}
+During optimization, we also apply \textbf{Global Gradient Clipping} (max norm 0.5) to prevent exploding gradients during the late stages of training.
+
+\section{Experimental Setup}
+
+\subsection{Hyperparameters}
+The hyperparameters were selected to balance wall-clock training time with asymptotic performance.
+\begin{table}[htbp]
+\caption{Hyperparameter Configuration}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\ \midrule
+Discount Factor ($\gamma$) & 0.99 \\
+GAE Parameter ($\lambda$) & 0.95 \\
+Clip Ratio ($\epsilon$) & 0.2 \\
+Actor Learning Rate & $3 \times 10^{-4}$ \\
+Critic Learning Rate & $1 \times 10^{-3}$ \\
+Mini-batch Size & 64 \\
+Hidden Layers & (64, 64) \\
+Rollout Horizon & 2048 Steps \\
+Total Training Steps & 500,000 \\ \bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\subsection{Protocol}
+The training was conducted independently on three random seeds (0, 1, 2) to ensure reproducibility. Evaluation was performed on a hold-out seed (10) using a deterministic version of the policy (using the mean of the Gaussian distribution).
+
+\section{Results and Discussion}
+
+\subsection{Learning Dynamics}
+Figure \ref{fig:returns} illustrates the training trajectory. The agent demonstrates rapid skill acquisition, reaching the maximum reward threshold (approx. 1000) within the first 50 epochs. This confirms that the shared backbone efficiently extracts relevant kinematic features for balancing.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{01_returns_comparison.png}} 
+\caption{Training and Evaluation returns. The agent solves the task quickly (epochs 0-50). The shaded region represents the standard deviation across seeds, highlighting increased variance in later epochs.}
+\label{fig:returns}
+\end{figure}
+
+However, the "sawtooth" pattern observed after epoch 100 indicates training instability. While the agent recovers from these drops, the variance suggests the learning rate may be too high for the fine-tuning phase, causing the policy to oscillate around the optimal solution.
+
+\subsection{Diagnostics and Policy Collapse}
+To investigate the instability, we analyzed the internal PPO metrics shown in Figure \ref{fig:metrics}.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{03_ppo_metrics.png}} 
+\caption{PPO Diagnostics. Top-Right: The spike in Approximate KL Divergence ($>30,000$) at epoch $\approx 210$ signals a catastrophic update where the new policy diverged excessively from the old one.}
+\label{fig:metrics}
+\end{figure}
+
+Two key observations explain the performance drops:
+\begin{enumerate}
+    \item \textbf{KL Divergence Spikes:} The Approximate KL Divergence (Fig \ref{fig:metrics}, top-right) remains near zero for most of the training but spikes massively at epoch 210. This indicates a violation of the trust region; a single update step pushed the policy parameters so far that the agent "forgot" the balancing strategy, leading to an immediate reward crash.
+    \item \textbf{Value Function variance:} The Explained Variance (Fig \ref{fig:metrics}, bottom-right) fluctuates significantly. Ideally, this metric should approach 1.0. Values below 0 imply the Value Function is a worse predictor than a simple mean baseline, leading to noisy advantage estimates ($\hat{A}_t$) that destabilize the Actor.
+\end{enumerate}
+
+\subsection{Robustness Across Seeds}
+Figure \ref{fig:seeds} confirms that this behavior is consistent across runs. Seed 2 maintains stability the longest, while Seed 0 and Seed 1 exhibit earlier collapse.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{05_all_seeds_comparison.png}} 
+\caption{Comparison of 3 random seeds. All seeds successfully learn the task, but differ in their ability to maintain the optimal policy indefinitely without annealing the learning rate.}
+\label{fig:seeds}
+\end{figure}
+
+\section{Conclusion}
+The implementation successfully solves the \texttt{cartpole:balance} task using PPO with GAE. The results highlight the importance of the Critic's accuracy; when the Value Function fails to capture the return variance, the resulting noisy advantages can cause catastrophic policy updates. Future work should focus on learning rate annealing or increasing the batch size to further stabilize the late-stage training.
+
+\begin{thebibliography}{00}
+\bibitem{b1} Y. Tassa et al., ``DeepMind Control Suite,'' arXiv preprint arXiv:1801.00690, 2018.
+\bibitem{b2} J. Schulman, F. Wolski, P. Dhariwal, A. Radford, and O. Klimov, ``Proximal Policy Optimization Algorithms,'' arXiv preprint arXiv:1707.06347, 2017.
+\end{thebibliography}
+
+\end{document}

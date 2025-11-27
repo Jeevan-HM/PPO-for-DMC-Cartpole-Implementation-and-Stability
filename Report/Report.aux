@@ -1,0 +1,29 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {II}Methodology}{1}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-A}}Environment and Preprocessing}{1}{subsection.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-B}}Proximal Policy Optimization (PPO)}{1}{subsection.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-C}}Generalized Advantage Estimation (GAE)}{1}{subsection.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-D}}Neural Network Architecture}{1}{subsection.2.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {III}Experimental Setup}{2}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-A}}Hyperparameters}{2}{subsection.3.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Hyperparameter Configuration}}{2}{table.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}Protocol}{2}{subsection.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {IV}Results and Discussion}{2}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}Learning Dynamics}{2}{subsection.4.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Training and Evaluation returns. The agent solves the task quickly (epochs 0-50). The shaded region represents the standard deviation across seeds, highlighting increased variance in later epochs.}}{2}{figure.1}\protected@file@percent }
+\newlabel{fig:returns}{{1}{2}{Training and Evaluation returns. The agent solves the task quickly (epochs 0-50). The shaded region represents the standard deviation across seeds, highlighting increased variance in later epochs}{figure.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-B}}Diagnostics and Policy Collapse}{2}{subsection.4.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces PPO Diagnostics. Top-Right: The spike in Approximate KL Divergence ($>30,000$) at epoch $\approx 210$ signals a catastrophic update where the new policy diverged excessively from the old one.}}{2}{figure.2}\protected@file@percent }
+\newlabel{fig:metrics}{{2}{2}{PPO Diagnostics. Top-Right: The spike in Approximate KL Divergence ($>30,000$) at epoch $\approx 210$ signals a catastrophic update where the new policy diverged excessively from the old one}{figure.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}Robustness Across Seeds}{2}{subsection.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {V}Conclusion}{2}{section.5}\protected@file@percent }
+\bibcite{b1}{1}
+\bibcite{b2}{2}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Comparison of 3 random seeds. All seeds successfully learn the task, but differ in their ability to maintain the optimal policy indefinitely without annealing the learning rate.}}{3}{figure.3}\protected@file@percent }
+\newlabel{fig:seeds}{{3}{3}{Comparison of 3 random seeds. All seeds successfully learn the task, but differ in their ability to maintain the optimal policy indefinitely without annealing the learning rate}{figure.3}{}}
+\@writefile{toc}{\contentsline {section}{References}{3}{section*.1}\protected@file@percent }
+\gdef \@abspage@last{3}

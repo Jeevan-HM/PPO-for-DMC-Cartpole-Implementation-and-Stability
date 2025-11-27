@@ -1,0 +1,14 @@
+[project]
+name = "rl"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "dm-control>=1.0.34",
+    "gymnasium[mujoco]>=1.2.2",
+    "imageio[ffmpeg]>=2.37.2",
+    "shimmy[dm-control]>=2.0.0",
+    "stable-baselines3[extra]>=2.7.0",
+    "torch>=2.9.1",
+]
